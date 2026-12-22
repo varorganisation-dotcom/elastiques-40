@@ -102,6 +102,11 @@ select,input[type=range]{background:#0d1117;color:var(--txt);border:1px solid va
   <div class="stat"><b id="stLvl">1</b><span>niveau</span></div>
   <div class="stat"><b id="stLast">-</b><span>dernière séance</span></div>
  </div>
+ <div id="inst" class="card hide" style="margin-bottom:14px;border-color:#ff8a3d">
+  <h2 style="font-size:17px">📲 Installer l'appli sur ton téléphone</h2>
+  <button class="go" id="instBtn" style="margin-top:10px;background:#ff8a3d" class="hide">Installer</button>
+  <p class="small" id="instHelp">Ouvre cette page dans <b>Chrome</b> (si tu l'as ouverte depuis l'appareil photo ou Google Lens, touche « Ouvrir dans Chrome »). Puis menu <b>⋮</b> en haut à droite, <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.<br>Sur Samsung Internet : menu <b>≡</b>, « Ajouter la page à », « Écran d'accueil ».</p>
+ </div>
  <div class="cards" id="cards"></div>
 
  <details>
@@ -478,6 +483,13 @@ $('lvlUp').onclick=()=>{if(level()<4){ST.lvlAdj++;save();renderHome();}};
 $('lvlDown').onclick=()=>{if(level()>0){ST.lvlAdj--;save();renderHome();}};
 renderHome();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+/* aide à l'installation */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferredInstall=null;
+if(!standalone&&/android|iphone|ipad/i.test(navigator.userAgent)){$('inst').classList.remove('hide');$('instBtn').classList.add('hide');}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('inst').classList.remove('hide');$('instBtn').classList.remove('hide');$('instHelp').classList.add('hide');});
+$('instBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('inst').classList.add('hide');};
+addEventListener('appinstalled',()=>$('inst').classList.add('hide'));
 </script>
 </body>
 </html>
