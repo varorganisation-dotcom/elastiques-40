@@ -82,12 +82,34 @@ select,input[type=range]{background:#0d1117;color:var(--txt);border:1px solid va
 #ov .row{display:flex;gap:10px;justify-content:center}
 #ov .row button{padding:11px 18px;border-radius:10px;background:#2b3240;font-weight:700}
 #ov .row button.ok{background:var(--acc);color:#111}
-@media (orientation:portrait),(max-width:760px){
- .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
- .stage{padding:0 2px} .stage svg{max-height:44vh}
- .info{gap:7px}
- .cue{font-size:14px}
-}
+/* portrait (téléphone ou tablette tenus en hauteur) */
+#run.port .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;padding:2px 10px}
+#run.port .stage svg{max-height:none}
+#run.port .info{gap:6px;padding:4px 6px}
+#run.port .name{font-size:clamp(20px,5.5vw,34px)}
+#run.port .cue{font-size:clamp(13px,3.4vw,17px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#run.port .ring{width:clamp(92px,22vw,160px);height:clamp(92px,22vw,160px)}
+#run.port .ring .big b{font-size:clamp(38px,10vw,64px)}
+#run.port .caption{min-height:44px;font-size:clamp(14px,3.6vw,20px)}
+@media (max-width:420px){#run.port .chip{font-size:12px;padding:4px 9px}#run.port .ctrls button{width:50px;height:50px}#run.port .ctrls button.pp{width:60px;height:60px}}
+/* paysage bas (téléphone couché) */
+#run.short .top{padding:4px 12px 3px}
+#run.short .main{grid-template-columns:1.6fr 1fr;padding:0 8px}
+#run.short .stage svg{max-height:none}
+#run.short .info{gap:5px}
+#run.short .name{font-size:20px}
+#run.short .phase{font-size:11px}
+#run.short .cue{display:none}
+#run.short .chip{font-size:12px;padding:3px 8px}
+#run.short .ring{width:88px;height:88px}
+#run.short .ring .big b{font-size:38px}
+#run.short .side{font-size:13px}#run.short .side .serie{font-size:15px}
+#run.short .caption{min-height:30px;font-size:14px;padding:4px 10px;margin:0 10px 4px}
+#run.short .ctrls{padding:2px 0 calc(6px + env(safe-area-inset-bottom));gap:10px}
+#run.short .ctrls button{width:42px;height:42px;font-size:17px}#run.short .ctrls button.pp{width:50px;height:50px;font-size:20px}
+/* paysage grand écran (tablette, TV) */
+@media (min-width:1100px) and (min-height:700px){.name{font-size:44px}.cue{font-size:18px}.caption{font-size:24px}}
+
 </style>
 </head>
 <body>
@@ -279,26 +301,27 @@ const L={tor:52,nk:7,hd:10,ua:28,fa:26,th:42,sh:42};
 const rad=a=>a*Math.PI/180;
 const fig=document.getElementById('fig');
 function el(tag,at,par=fig){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e;}
-fig.setAttribute('viewBox','4 22 472 212');
+
 fig.innerHTML=`<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#c6f135" stop-opacity="0"/><stop offset=".5" stop-color="#c6f135" stop-opacity=".6"/><stop offset="1" stop-color="#c6f135" stop-opacity="0"/></linearGradient></defs>`;
-el('text',{x:CXS-10,y:31,'text-anchor':'middle',fill:'#8b949e','font-size':11,'letter-spacing':2}).textContent='DE CÔTÉ';
-el('text',{x:CXF,y:31,'text-anchor':'middle',fill:'#8b949e','font-size':11,'letter-spacing':2}).textContent='DE FACE';
-el('line',{x1:250,y1:28,x2:250,y2:GROUND,stroke:'#21262d','stroke-width':1,'stroke-dasharray':'3 4'});
-el('rect',{x:8,y:GROUND,width:232,height:2,fill:'url(#fl)'});
-el('rect',{x:262,y:GROUND,width:210,height:2,fill:'url(#fl)'});
+const GS=el('g',{}),GF=el('g',{});
+el('text',{x:CXS-10,y:31,'text-anchor':'middle',fill:'#8b949e','font-size':11,'letter-spacing':2},GS).textContent='DE CÔTÉ';
+el('text',{x:CXF,y:31,'text-anchor':'middle',fill:'#8b949e','font-size':11,'letter-spacing':2},GF).textContent='DE FACE';
+const SEP=el('line',{x1:250,y1:28,x2:250,y2:GROUND,stroke:'#21262d','stroke-width':1,'stroke-dasharray':'3 4'});
+el('rect',{x:8,y:GROUND,width:232,height:2,fill:'url(#fl)'},GS);
+el('rect',{x:262,y:GROUND,width:210,height:2,fill:'url(#fl)'},GF);
 /* porte, vue de côté */
-const DOORS=el('g',{});
+const DOORS=el('g',{},GS);
 el('rect',{x:DOORX-2,y:38,width:50,height:GROUND-38,rx:2,fill:'#161b22',stroke:'#3a4350','stroke-width':2},DOORS);
 el('rect',{x:DOORX-8,y:34,width:58,height:6,rx:2,fill:'#3a4350'},DOORS);
 el('circle',{cx:DOORX+38,cy:140,r:2.5,fill:'#6e7681'},DOORS);
 el('circle',{cx:ANCH[0],cy:ANCH[1],r:4.5,fill:'none',stroke:'#c9d1d9','stroke-width':2},DOORS);
 /* porte, vue de face (devant le personnage, en transparence) */
-const DOORF=el('g',{});
-function mkView(){
- const V={};V.far=el('g',{stroke:'#6e7681','stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
- V.body=el('g',{stroke:'#f0f6fc','stroke-linecap':'round','stroke-linejoin':'round',fill:'none',filter:'url(#glow)'});
- V.bands=el('g',{'stroke-linecap':'round',fill:'none'});V.bar=el('g',{});
+const DOORF=el('g',{},GF);
+function mkView(par){
+ const V={};V.far=el('g',{stroke:'#6e7681','stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},par);
+ V.body=el('g',{stroke:'#f0f6fc','stroke-linecap':'round','stroke-linejoin':'round',fill:'none',filter:'url(#glow)'},par);
+ V.bands=el('g',{'stroke-linecap':'round',fill:'none'},par);V.bar=el('g',{},par);
  const ln=(g,w)=>el('line',{'stroke-width':w},g);
  V.L={far:{ua:ln(V.far,6),fa:ln(V.far,6),th:ln(V.far,7),sh:ln(V.far,6.5),ft:ln(V.far,5)},
       near:{ua:ln(V.body,6),fa:ln(V.body,6),th:ln(V.body,7.5),sh:ln(V.body,6.5),ft:ln(V.body,5)},
@@ -311,7 +334,15 @@ function mkView(){
 }
 el('rect',{x:CXF-36,y:38,width:72,height:GROUND-38,rx:2,fill:'none',stroke:'#3a4350','stroke-width':1.5,'stroke-dasharray':'4 4'},DOORF);
 el('circle',{cx:CXF,cy:ANCH[1],r:4.5,fill:'none',stroke:'#c9d1d9','stroke-width':2},DOORF);
-const VS=mkView(),VF=mkView();
+const VS=mkView(GS),VF=mkView(GF);
+/* mise en page selon l'écran : portrait = vues empilées, paysage = côte à côte */
+function layout(){
+ const run=document.getElementById('run'),port=innerHeight>innerWidth*1.05,short=!port&&innerHeight<520;
+ run.classList.toggle('port',port);run.classList.toggle('short',short);
+ if(port){GF.setAttribute('transform','translate(-252,216)');fig.setAttribute('viewBox','8 16 244 432');SEP.style.display='none';}
+ else{GF.removeAttribute('transform');fig.setAttribute('viewBox','4 22 472 212');SEP.style.display='';}
+}
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));layout();
 const seg=(l,a,b)=>{l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]);l.style.display='';};
 const hideL=l=>l.style.display='none';
 
